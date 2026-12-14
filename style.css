@@ -70,3 +70,9 @@ button:disabled { cursor: default; opacity: .6; }
   .collection-section + .collection-section { margin-top: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .collection-card img { transition: none; } }
+#admin [hidden],#adminToggle[hidden],#emptyAdd[hidden]{display:none}
+#admin form,#manager{display:grid;gap:14px}
+#admin select,#admin input{max-width:100%;min-width:0}
+#admin label,#edit{min-width:0}
+#preview{width:100%;height:180px;object-fit:contain;background:#f5f3ef}
+#status{overflow-wrap:anywhere}

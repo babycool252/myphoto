@@ -1,57 +1,166 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://api.github.com https://api.cloudinary.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#f7f6f3"><title>ATELIER · 私人影像画廊</title><link rel="stylesheet" href="style.css?v=collections-1"></head><body><header class="top"><a class="brand" href="#">ATELIER<span> / IMAGE ARCHIVE</span></a><nav><a href="#gallery/style">按风格</a><a href="#gallery/scene">按场景</a><button id="adminToggle" class="navbtn">管理图库</button></nav></header><main id="gallery" class="collection-gallery">
-  <header class="collection-intro">
-    <div>
-      <div class="eyebrow">ATELIER / IMAGE ARCHIVE</div>
-      <h1>影像<span>图集</span></h1>
-      <p id="archiveCount"></p>
-    </div>
-    <form id="gallerySearch" role="search">
-      <label class="sr-only" for="search">搜索图片</label>
-      <input id="search" type="search" placeholder="搜索照片、服装、场景…" autocomplete="off">
-      <button type="submit" class="secondary">搜索</button>
-    </form>
-  </header>
-  <nav id="collectionTabs" aria-label="图库索引" class="collection-tabs">
-    <a href="#gallery" data-axis="">图集总览</a>
-    <a href="#gallery/style" data-axis="style">按风格</a>
-    <a href="#gallery/scene" data-axis="scene">按场景</a>
-  </nav>
-  <p id="galleryNotice" class="gallery-notice" role="status" hidden></p>
-  <p id="galleryLoad" role="status">正在加载图集…</p>
-  <div id="collectionIndex"></div>
-  <section id="collectionView" hidden aria-labelledby="collectionTitle">
-    <div class="album-head">
-      <a id="collectionBack" href="#gallery">‹ 返回图集</a>
-      <h2 id="collectionTitle" tabindex="-1"></h2>
-      <p id="count"></p>
-    </div>
-    <div class="masonry" id="grid"></div>
-    <p id="noResults" class="empty" hidden>没有找到符合条件的作品。</p>
-    <button id="more" class="secondary more-results" hidden>加载更多作品</button>
-  </section>
-  <div id="empty" class="empty" hidden><h2>暂无展出的作品</h2><button class="secondary" id="emptyAdd">管理图库</button></div>
-</main><section id="about" class="about"><div class="eyebrow">ABOUT THE ARCHIVE</div><p>关于光影、姿态、衣着与生活的视觉记录。<br>在这里，让每一张图片拥有自己的位置。</p></section><footer><span>ATELIER © 2026</span><span>BUILT FOR THE LOVE OF IMAGES</span></footer><dialog id="admin"><div class="dialog-head"><div><div class="eyebrow">COLLECTION MANAGER</div><h2>图库管理</h2></div><button class="close" data-close="admin" aria-label="关闭">×</button></div><section class="visibility-panel" aria-labelledby="visibilityHeading">
-<h3 id="visibilityHeading">管理公开展示</h3>
-<form id="githubConnect">
-  <p>连接 GitHub 后，打开任意已发布的照片，点击「从展示隐藏」。</p>
-  <label for="githubToken">GitHub 细粒度访问令牌</label>
-  <input id="githubToken" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" required>
-  <p class="small">仅授权 myphoto 仓库的 Contents → Read and write。令牌只在本页会话使用，刷新后需重新连接。</p>
-  <div class="visibility-actions"><button id="githubConnectButton" class="primary" type="submit">连接 GitHub</button><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建令牌 ↗</a></div>
-</form>
-<div id="githubConnected" hidden>
-  <div class="visibility-actions"><span>已连接 myphoto</span><button id="githubDisconnect" class="secondary" type="button">断开连接</button></div>
-  <h4 id="hiddenHeading">已隐藏的图片</h4>
-  <ul id="hiddenPhotos" class="hidden-photos" aria-labelledby="hiddenHeading"></ul>
-  <p id="hiddenEmpty" class="small">暂无已隐藏的图片。</p>
-</div>
-<p id="visibilityStatus" class="visibility-status" role="status"></p>
-</section>
-<details class="upload-tools"><summary>上传与导出</summary>
-<div class="admin-note">公开网站展示 gallery.json 中的图片。上传后请点击「导出图库数据」，将下载的文件替换网站目录里的 gallery.json 并重新发布。</div><label>Cloudinary Cloud name<input id="cloudName" placeholder="例如 demo-cloud"></label><label>Unsigned upload preset<input id="uploadPreset" placeholder="在 Cloudinary 后台创建"></label><button id="saveSettings" class="secondary">保存本机配置</button><hr><label>作品分类<select id="category"><option>日常写真</option><option>穿搭造型</option><option>室内自拍</option><option>户外街拍</option><option>其他</option></select></label><label>标签（可选，用逗号分隔）<input id="tags" placeholder="黑色穿搭, 眼镜, 自拍"></label><label class="uploadzone">选择或拖入图片（支持多张）<input id="files" type="file" accept="image/*" multiple></label><div id="status" role="status"></div><div class="actions"><button id="export" class="primary">导出图库数据 ↓</button><button id="clearLocal" class="secondary">清空本机新增记录</button></div><p class="small">上传采用 Cloudinary unsigned preset。请设置允许的格式、文件大小和使用限制。切勿在前端填写 API Secret。公开网站的图片任何访客都可访问。</p></details></dialog><dialog id="viewer" class="viewer"><button class="close viewer-close" data-close="viewer" aria-label="关闭">×</button><button class="viewer-arrow" id="prev" aria-label="上一张">‹</button><div class="viewer-body"><img id="bigImg" alt=""><div class="viewer-meta"><div><h3 id="bigTitle"></h3><p id="bigInfo"></p></div><div class="viewer-actions"><a id="openOriginal" target="_blank" rel="noopener noreferrer">查看原图 ↗</a><button id="hidePhoto" type="button" hidden>从展示隐藏</button></div></div></div><button class="viewer-arrow" id="next" aria-label="下一张">›</button></dialog><dialog id="hideConfirm" aria-labelledby="hideHeading" aria-describedby="hideExplain">
-<h2 id="hideHeading">从展示隐藏</h2>
-<p id="hideTitle"></p>
-<p id="hideExplain">发布完成后，访客将无法在图库中浏览这张图。图片直链依然可以访问，你也可以在管理页恢复展示。</p>
-<p id="hideStatus" role="status"></p>
-<div class="visibility-actions"><button id="hideCancel" class="secondary" type="button" autofocus>取消</button><button id="hideSubmit" class="primary" type="button">确认隐藏</button></div>
-</dialog><script src="app.js?v=collections-1"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#f7f6f3" />
+    <title>ATELIER · 私人影像画廊</title>
+    <link rel="stylesheet" href="style.css?v=collections-1" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#">ATELIER<span> / IMAGE ARCHIVE</span></a>
+      <nav>
+        <a href="#gallery/style">按风格</a><a href="#gallery/scene">按场景</a
+        ><button id="adminToggle" hidden class="navbtn">管理图库</button>
+      </nav>
+    </header>
+    <main id="gallery" class="collection-gallery">
+      <header class="collection-intro">
+        <div>
+          <div class="eyebrow">ATELIER / IMAGE ARCHIVE</div>
+          <h1>影像<span>图集</span></h1>
+          <p id="archiveCount"></p>
+        </div>
+        <form id="gallerySearch" role="search">
+          <label class="sr-only" for="search">搜索图片</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="搜索照片、服装、场景…"
+            autocomplete="off"
+          />
+          <button type="submit" class="secondary">搜索</button>
+        </form>
+      </header>
+      <nav id="collectionTabs" aria-label="图库索引" class="collection-tabs">
+        <a href="#gallery" data-axis="">图集总览</a>
+        <a href="#gallery/style" data-axis="style">按风格</a>
+        <a href="#gallery/scene" data-axis="scene">按场景</a>
+      </nav>
+      <p id="galleryNotice" class="gallery-notice" role="status" hidden></p>
+      <p id="galleryLoad" role="status">正在加载图集…</p>
+      <div id="collectionIndex"></div>
+      <section id="collectionView" hidden aria-labelledby="collectionTitle">
+        <div class="album-head">
+          <a id="collectionBack" href="#gallery">‹ 返回图集</a>
+          <h2 id="collectionTitle" tabindex="-1"></h2>
+          <p id="count"></p>
+        </div>
+        <div class="masonry" id="grid"></div>
+        <p id="noResults" class="empty" hidden>没有找到符合条件的作品。</p>
+        <button id="more" class="secondary more-results" hidden>
+          加载更多作品
+        </button>
+      </section>
+      <div id="empty" class="empty" hidden>
+        <h2>暂无展出的作品</h2>
+        <button class="secondary" id="emptyAdd" hidden>管理图库</button>
+      </div>
+    </main>
+    <section id="about" class="about">
+      <div class="eyebrow">ABOUT THE ARCHIVE</div>
+      <p>
+        关于光影、姿态、衣着与生活的视觉记录。<br />在这里，让每一张图片拥有自己的位置。
+      </p>
+    </section>
+    <footer>
+      <span>ATELIER © 2026</span><span>BUILT FOR THE LOVE OF IMAGES</span>
+    </footer>
+    <dialog id="admin">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">COLLECTION MANAGER</div>
+          <h2>图库管理</h2>
+        </div>
+        <button class="close" data-close="admin" aria-label="关闭">×</button>
+      </div>
+      <p>公共图片直链在隐藏后仍可访问。</p>
+      <form id="login">
+        <label
+          >邮箱<input
+            name="email"
+            type="email"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >密码<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <button class="primary">管理员登录</button>
+      </form>
+      <section id="manager" hidden>
+        <button id="logout" class="secondary">退出登录</button>
+        <label class="uploadzone"
+          >选择多张照片上传为草稿<input
+            id="upload"
+            multiple
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+        /></label>
+        <label
+          >筛选<select id="filter">
+            <option value="">全部</option>
+            <option value="draft">草稿</option>
+            <option value="published">已发布</option>
+            <option value="hidden">已隐藏</option>
+          </select></label
+        >
+        <label>选择作品<select id="entries"></select></label>
+        <form id="edit" hidden>
+          <img id="preview" alt="作品预览" />
+          <label>标题<input name="title" maxlength="250" required /></label>
+          <label>分类<input name="category" required /></label>
+          <label>标签（逗号分隔）<input name="tags" /></label>
+          <label
+            >排序（小数值优先）<input
+              name="sort_order"
+              type="number"
+              min="-2147483648"
+              max="2147483647"
+              required
+          /></label>
+          <label
+            >展示状态<select name="status">
+              <option value="draft">草稿</option>
+              <option value="published">发布</option>
+              <option value="hidden">隐藏</option>
+            </select></label
+          >
+          <button class="primary">保存修改</button>
+        </form>
+      </section>
+      <p id="status" role="status"></p>
+    </dialog>
+    <dialog id="viewer" class="viewer">
+      <button class="close viewer-close" data-close="viewer" aria-label="关闭">
+        ×</button
+      ><button class="viewer-arrow" id="prev" aria-label="上一张">‹</button>
+      <div class="viewer-body">
+        <img id="bigImg" alt="" />
+        <div class="viewer-meta">
+          <div>
+            <h3 id="bigTitle"></h3>
+            <p id="bigInfo"></p>
+          </div>
+          <div class="viewer-actions">
+            <a id="openOriginal" target="_blank" rel="noopener noreferrer"
+              >查看原图 ↗</a
+            >
+          </div>
+        </div>
+      </div>
+      <button class="viewer-arrow" id="next" aria-label="下一张">›</button>
+    </dialog>
+    <!-- client -->
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
